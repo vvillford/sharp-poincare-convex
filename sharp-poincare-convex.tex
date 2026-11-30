@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\diam}{diam}
+\setlist{itemsep=2pt,topsep=4pt}
+
+\title{\vspace{-1.2cm}The sharp $L^1$ Poincar\'e inequality on convex domains}
+\author{}
+\date{\vspace{-1.4cm}}
+
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+\textbf{Disclosure.} This note was written by an AI model (Claude Fable 5.2, Anthropic) on
+30~November 2026, at the request of a human contributor, as supporting material for a proposed
+addition to the Tau Ceti roadmap. The argument follows Acosta--Dur\'an and Bebendorf, but the proofs
+were written out afresh, and Lemma~\ref{lem:1d} is stated for log-concave weights rather than concave
+ones. Nothing here has been formally verified or refereed; the two inequalities of
+Lemma~\ref{lem:1d} were only tested numerically on random log-concave weights. Read it as a guide
+to the argument: the papers in the references are the primary sources.}}
+\medskip
+
+\begin{theorem}[Acosta--Dur\'an]\label{thm:main}
+Let $\Omega\subset\R^n$ be a bounded convex open set of diameter $d$, and let $u\in BV(\Omega)$
+with mean $u_\Omega=\frac{1}{\abs{\Omega}}\int_\Omega u$. Then
+\[
+  \int_\Omega \abs{u-u_\Omega}\dd x \;\le\; \frac d2\,\abs{Du}(\Omega).
+\]
+In particular $\int_\Omega\abs{u-u_\Omega}\le \frac d2\int_\Omega\abs{\nabla u}$ for
+$u\in W^{1,1}(\Omega)$.
+\end{theorem}
+
+\noindent\textbf{Strategy.} There are four steps, and only the first two contain an idea.
+\begin{enumerate}[label=\arabic*.]
+  \item A one-dimensional inequality on an interval, with a \emph{log-concave weight} $\rho$
+        (Lemma~\ref{lem:1d}).
+  \item A \emph{slicing lemma}: $\Omega$ can be cut into thin convex ``needles'', on each of which
+        $u$ still has mean zero (Lemma~\ref{lem:slice}).
+  \item On a needle, a smooth $u$ is almost a function of one variable, and the weight $\rho$ is the
+        cross-sectional area, which is log-concave. So Step~1 applies on each needle, with constant
+        $\tfrac12\times$(length of the needle) $\le \frac d2$ (Proposition~\ref{prop:smooth}).
+  \item Pass from smooth functions to $BV$ by approximation.
+\end{enumerate}
+
+\section*{Step 1: the weighted inequality on an interval}
+
+A function $\rho\colon[a,b]\to[0,\infty)$ is \emph{log-concave} if
+$\rho((1-\lambda)s+\lambda t)\ge\rho(s)^{1-\lambda}\rho(t)^{\lambda}$ for all $s,t$ and
+$\lambda\in[0,1]$.
+
+\begin{lemma}\label{lem:1d}
+Let $\rho$ be log-concave on $[a,b]$ and positive on $(a,b)$, and put $\ell=b-a$. If $v$ is Lipschitz
+on $[a,b]$ and $\int_a^b v\rho=0$, then
+\[
+  \int_a^b\abs{v}\,\rho\dd t\;\le\;\frac{\ell}{2}\int_a^b\abs{v'}\,\rho\dd t .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $F(s)=\int_a^s\rho$ and $M=F(b)$.
+
+\emph{A formula for $v$.} Since $v$ has $\rho$-mean zero,
+$v(x)=\frac1M\int_a^b\bigl(v(x)-v(y)\bigr)\rho(y)\dd y$. Insert $v(x)-v(y)=\int_y^x v'(s)\dd s$
+and exchange the order of integration:
+\[
+  v(x)=\frac1M\Bigl[\int_a^x v'(s)\,F(s)\dd s-\int_x^b v'(s)\,\bigl(M-F(s)\bigr)\dd s\Bigr].
+\]
+Take absolute values, multiply by $\rho(x)$, integrate in $x$ and exchange the order once more.
+Both terms give the same contribution, so
+\begin{equation}\label{eq:reduction}
+  \int_a^b\abs{v}\rho\;\le\;\frac2M\int_a^b\abs{v'(s)}\,F(s)\bigl(M-F(s)\bigr)\dd s .
+\end{equation}
+
+\emph{The key inequality.} By \eqref{eq:reduction} it is enough to prove, for every $s\in(a,b)$,
+\begin{equation}\label{eq:key}
+  F(s)\bigl(M-F(s)\bigr)\;\le\;\frac{\ell}{4}\,M\,\rho(s).
+\end{equation}
+Fix $s$ and set $r=\rho(s)$, $A=s-a$, $B=b-s$. The concave function $\log\rho$ lies below a
+tangent line at $s$: there is $c\in\R$ with $\rho(t)\le r\,e^{c(t-s)}$ for all $t$. Integrating over
+$[a,s]$ and over $[s,b]$,
+\[
+  F(s)\le r\,g,\qquad M-F(s)\le r\,h,\qquad\text{where}\quad
+  g=\int_0^A e^{-c\tau}\dd\tau,\quad h=\int_0^B e^{c\tau}\dd\tau .
+\]
+Write $G=F(s)$ and $H=M-F(s)$, so $G+H=M$. A minimum is at most any weighted average, hence
+\[
+  GH\;\le\;r\min(gH,\,hG)\;\le\;r\,\frac{h\cdot gH+g\cdot hG}{g+h}
+  \;=\;r\,M\,\frac{gh}{g+h}\;=\;\frac{r\,M}{1/g+1/h}.
+\]
+So \eqref{eq:key} follows from $\frac1g+\frac1h\ge\frac4\ell$. If $c=0$ then $g=A$, $h=B$. If
+$c\ne0$, computing the integrals gives
+\[
+  \frac1g+\frac1h=\frac{c}{1-e^{-cA}}+\frac{c}{e^{cB}-1}
+  =\frac c2\coth\frac{cA}{2}+\frac c2\coth\frac{cB}{2}\;\ge\;\frac1A+\frac1B ,
+\]
+because $y\coth y\ge1$ for $y\neq0$. In both cases
+$\frac1g+\frac1h\ge\frac1A+\frac1B\ge\frac{4}{A+B}=\frac4\ell$.
+\end{proof}
+
+\section*{Step 2: the slicing lemma}
+
+Say that a set is \emph{$\delta$-thin in the direction $e$} if it lies between two hyperplanes
+orthogonal to $e$ at distance at most $\delta$.
+
+\begin{lemma}[Payne--Weinberger, Bebendorf]\label{lem:slice}
+Let $n\ge2$, let $\Omega\subset\R^n$ be bounded, convex and open, let $u\in L^1(\Omega)$ with
+$\int_\Omega u=0$, and let $\delta>0$. Then $\Omega$ is, up to a null set, a finite disjoint union of
+convex open sets $T$ such that $\int_T u=0$ and each $T$ is $\delta$-thin in $n-1$ mutually
+orthogonal directions (which may depend on $T$).
+\end{lemma}
+
+\begin{proof}
+\emph{The planar case.} Let $Q\subset\R^2$ be bounded, convex and open and $U\in L^1(Q)$ with
+$\int_Q U=0$. For each angle $\theta$ there is a unique line with normal $(\cos\theta,\sin\theta)$
+that splits $Q$ into two parts of equal area; let $I(\theta)$ be the integral of $U$ over the part
+on the negative side. Turning the normal by $\pi$ gives the same line with the two sides swapped, so
+$I(\theta+\pi)=\int_QU-I(\theta)=-I(\theta)$. As $I$ is continuous, $I(\theta_0)=0$ for some
+$\theta_0$. That line cuts $Q$ into two convex pieces of area $\frac12\abs{Q}$, on each of which $U$
+has integral zero. Repeating on each piece, after $k$ rounds we have $2^k$ convex pieces of area
+$2^{-k}\abs{Q}$. A planar convex set of area $\alpha$ is $\sqrt{2\alpha}$-thin in some
+direction\footnote{If $D$ is the length of a longest chord, the set is $D$-thin in the direction of
+that chord, and comparing with the two triangles on the chord shows it is $(2\alpha/D)$-thin in the
+orthogonal direction. Finally $\min(D,2\alpha/D)\le\sqrt{2\alpha}$.}, so for $k$ large all pieces
+are $\delta$-thin.
+
+\emph{The general case.} Suppose $T\subset\Omega$ is convex and open with $\int_Tu=0$, and is
+$\delta$-thin in orthonormal directions $e_1,\dots,e_j$, where $0\le j\le n-2$. Choose a
+two-dimensional plane $P$ orthogonal to $e_1,\dots,e_j$, let $\pi$ be the orthogonal projection onto
+$P$, and let $U(y)$ be the integral of $u$ over the fibre $T\cap\pi^{-1}(y)$. By Fubini,
+$\int_{Q'}U=\int_{T\cap\pi^{-1}(Q')}u$ for $Q'\subset Q:=\pi(T)$; in particular $\int_QU=0$. Apply
+the planar case to $Q$ and $U$, and pull the pieces $Q_i$ back to $T_i=T\cap\pi^{-1}(Q_i)$. Each
+$T_i$ is convex, has $\int_{T_i}u=0$, is still $\delta$-thin in $e_1,\dots,e_j$ because
+$T_i\subset T$, and is $\delta$-thin in a new direction $e_{j+1}\in P$. Starting from $T=\Omega$
+with $j=0$, after $n-1$ rounds every piece is thin in $n-1$ orthogonal directions.
+\end{proof}
+
+\begin{remark}
+Cutting only along planes $P$ orthogonal to the directions already gained is the point of
+Bebendorf's correction: halving the volume with arbitrary hyperplanes makes the pieces small in
+volume, but not thin in $n-1$ directions when $n\ge3$.
+\end{remark}
+
+\section*{Step 3: smooth functions}
+
+\begin{proposition}\label{prop:smooth}
+Let $\Omega$ be as in Theorem~\ref{thm:main} and let $u$ be $C^1$ on a neighbourhood of
+$\overline\Omega$ with $\int_\Omega u=0$. Then $\int_\Omega\abs{u}\le\frac d2\int_\Omega\abs{\nabla u}$.
+\end{proposition}
+
+\begin{proof}
+If $n=1$ this is Lemma~\ref{lem:1d} with $\rho\equiv1$, so let $n\ge2$. Fix $\eta>0$ such that $u$
+is $C^1$ on the compact convex set $K=\{x:\operatorname{dist}(x,\overline\Omega)\le\eta\}$. Let
+$L=\max_K\abs{\nabla u}$ and let $\omega$ be the modulus of continuity of $\nabla u$ on $K$. Take
+$\delta$ with $\delta':=\sqrt{n-1}\,\delta\le\eta$ and apply Lemma~\ref{lem:slice}.
+
+Fix one piece $T$. Choose coordinates $x=(t,y)\in\R\times\R^{n-1}$ in which the $y$-axes are the
+thin directions of $T$ and $\abs{y}\le\delta'$ on $T$. Let $(a,b)$ be the set of $t$ whose section
+$T_t=\{y:(t,y)\in T\}$ is non-empty; then $b-a\le d$. Let $\rho(t)$ be the $(n-1)$-dimensional
+volume of $T_t$, so that $\int_T f=\int_a^b\int_{T_t}f\dd y\dd t$ and $\int_a^b\rho=\abs{T}$.
+Convexity of $T$ gives $T_{(1-\lambda)s+\lambda t}\supset(1-\lambda)T_s+\lambda T_t$, so $\rho$
+is log-concave by the Brunn--Minkowski inequality.
+
+Put $v(t)=u(t,0)$, which is defined because $(t,0)$ is within $\delta'$ of $T$. For $(t,y)\in T$,
+\[
+  \abs{u(t,y)-v(t)}\le L\delta',\qquad \abs{\partial_tu(t,y)-v'(t)}\le\omega(\delta').
+\]
+Since $\int_Tu=0$, the $\rho$-mean $m$ of $v$ satisfies $\abs m\le L\delta'$. Applying
+Lemma~\ref{lem:1d} to $v-m$,
+\[
+  \int_T\abs u\;\le\;\int_a^b\abs{v-m}\rho+2L\delta'\abs T
+  \;\le\;\frac{b-a}{2}\int_a^b\abs{v'}\rho+2L\delta'\abs T
+  \;\le\;\frac d2\int_T\abs{\nabla u}+\varepsilon(\delta)\abs T ,
+\]
+with $\varepsilon(\delta)=\frac d2\,\omega(\delta')+2L\delta'$. Summing over the pieces gives
+$\int_\Omega\abs u\le\frac d2\int_\Omega\abs{\nabla u}+\varepsilon(\delta)\abs\Omega$, and
+$\varepsilon(\delta)\to0$ as $\delta\to0$.
+\end{proof}
+
+\section*{Step 4: from smooth functions to $BV$}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\emph{Functions smooth inside $\Omega$.} Let $u\in C^\infty(\Omega)\cap L^1(\Omega)$ with
+$\int_\Omega\abs{\nabla u}<\infty$. Fix $x_0\in\Omega$ and let
+$\Omega_\varepsilon=x_0+(1-\varepsilon)(\Omega-x_0)$. This is a convex open set of diameter
+$(1-\varepsilon)d$ whose closure lies in $\Omega$, so Proposition~\ref{prop:smooth} applies to
+$u-u_{\Omega_\varepsilon}$ on $\Omega_\varepsilon$:
+\[
+  \int_{\Omega_\varepsilon}\abs{u-u_{\Omega_\varepsilon}}\le\frac d2\int_\Omega\abs{\nabla u}.
+\]
+As $\varepsilon\to0$ the sets $\Omega_\varepsilon$ increase to $\Omega$, so
+$u_{\Omega_\varepsilon}\to u_\Omega$ and, by dominated convergence, the left side tends to
+$\int_\Omega\abs{u-u_\Omega}$.
+
+\emph{$BV$ functions.} Let $u\in BV(\Omega)$. By strict approximation (Anzellotti--Giaquinta)
+there are $u_k\in C^\infty(\Omega)$ with $u_k\to u$ in $L^1(\Omega)$ and
+$\int_\Omega\abs{\nabla u_k}\to\abs{Du}(\Omega)$. The previous case applies to each $u_k$. The means
+converge, so $u_k-(u_k)_\Omega\to u-u_\Omega$ in $L^1(\Omega)$, and the inequality passes to the
+limit. For $u\in W^{1,1}(\Omega)$, $\abs{Du}(\Omega)=\int_\Omega\abs{\nabla u}$.
+\end{proof}
+
+\begin{remark}[Two points worth knowing]
+\emph{(i) Density in norm would not be enough.} Smooth functions are not dense in $BV(\Omega)$ for
+the $BV$ norm. What Step~4 uses is the weaker strict approximation, in which only the total
+variations converge; this is exactly enough because the inequality involves $u$ in $L^1$ and
+$\abs{Du}(\Omega)$ as a number.
+
+\emph{(ii) The constant is optimal.} On $\Omega=(0,d)\subset\R$, the function $u=1$ on $(d/2,d)$
+and $u=-1$ on $(0,d/2)$ has $\int\abs u=d$ and $\abs{Du}(\Omega)=2$, so equality holds. In
+higher dimensions thin cylinders over this example show that $\frac12$ cannot be improved.
+\end{remark}
+
+\small
+\subsection*{References}
+\begin{itemize}[leftmargin=1.2em]
+  \item G.~Acosta, R.~G.~Dur\'an, \emph{An optimal Poincar\'e inequality in $L^1$ for convex
+        domains}, Proc.\ Amer.\ Math.\ Soc.\ 132 (2004), 195--202.
+  \item M.~Bebendorf, \emph{A note on the Poincar\'e inequality for convex domains},
+        Z.\ Anal.\ Anwend.\ 22 (2003), 751--756.
+  \item L.~E.~Payne, H.~F.~Weinberger, \emph{An optimal Poincar\'e inequality for convex domains},
+        Arch.\ Rational Mech.\ Anal.\ 5 (1960), 286--292.
+  \item G.~Anzellotti, M.~Giaquinta, \emph{Funzioni $BV$ e tracce}, Rend.\ Sem.\ Mat.\ Univ.\
+        Padova 60 (1978), 1--21.
+\end{itemize}
+
+\end{document}
